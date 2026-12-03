@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Menu bar clock.** Shows the time left in a rounded pill. Choose between a *filled* pill, a white *outline* pill, or a *compact* ring icon that empties as time passes.
+- **Menu bar clock.** Shows the time left in a rounded pill. Choose between a _filled_ pill, a white _outline_ pill, or a _compact_ ring icon that empties as time passes.
 - **Ruler to set the time.** Drag (or click) anywhere on the ruler to set anywhere from 1 to 120 minutes, with light trackpad feedback on every 5-minute mark.
 - **Presets.** Three one-click presets (5, 10 and 25 minutes by default), editable in settings.
 - **Pause and resume.** `stop` pauses the timer and shows `resume` / `reset`. You can also click the big time to pause or resume.
@@ -20,11 +20,11 @@
 
 ### Shortcuts (while the popover is open)
 
-| Key | Action |
-| --- | --- |
+| Key     | Action                |
+| ------- | --------------------- |
 | `Space` | start / stop / resume |
-| `Esc` | close the popover |
-| `⌘Q` | quit |
+| `Esc`   | close the popover     |
+| `⌘Q`    | quit                  |
 
 Right-click the menu bar item for a quick menu (start/stop, settings, quit).
 
@@ -36,7 +36,7 @@ Right-click the menu bar item for a quick menu (start/stop, settings, quit).
 ## Build and install
 
 ```sh
-git clone https://github.com/<your-username>/pomodoro.git
+git clone https://github.com/GrigoriiPrudnikov/pomodoro.git
 cd pomodoro
 ./build.sh                                   # builds build/Pomodoro.app
 cp -R build/Pomodoro.app /Applications/

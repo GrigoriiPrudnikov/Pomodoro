@@ -20,6 +20,12 @@ final class TimerModel: ObservableObject {
     /// Time left, in seconds. Updated ~10x per second while running.
     @Published private(set) var remaining: TimeInterval
 
+    /// True while the popover is on screen. Then the timer ticks 10x/s so the ruler
+    /// marker glides; otherwise it wakes only once per second, when the shown time changes.
+    @Published var isLive = false {
+        didSet { if isLive != oldValue, phase == .running { startTicker() } }
+    }
+
     private var endDate: Date?
     private var ticker: Timer?
 
@@ -104,10 +110,28 @@ final class TimerModel: ObservableObject {
 
     private func startTicker() {
         stopTicker()
-        let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
+        if isLive {
+            let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.tick() }
+            }
+            t.tolerance = 0.02
+            RunLoop.main.add(t, forMode: .common)
+            ticker = t
+        } else {
+            scheduleNextSecond()
+        }
+    }
+
+    /// One-shot timer that fires right after the displayed second changes.
+    private func scheduleNextSecond() {
+        guard let end = endDate else { return }
+        let left = end.timeIntervalSinceNow
+        var delay = left - floor(left)
+        if delay < 0.005 { delay += 1 }
+        let t = Timer(timeInterval: delay + 0.01, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
-        t.tolerance = 0.02
+        t.tolerance = 0.1
         RunLoop.main.add(t, forMode: .common)
         ticker = t
     }
@@ -127,6 +151,7 @@ final class TimerModel: ObservableObject {
             phase = .ringing
         } else {
             remaining = left
+            if !isLive { scheduleNextSecond() }
         }
     }
 }

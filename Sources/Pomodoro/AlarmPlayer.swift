@@ -25,6 +25,8 @@ final class AlarmPlayer {
         }
     }
 
+    var isPlaying: Bool { repeatTimer != nil }
+
     func preview(volume: Double) {
         guard repeatTimer == nil else { return }
         playOnce(volume: volume)

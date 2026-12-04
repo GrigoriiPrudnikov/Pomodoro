@@ -59,6 +59,9 @@ final class PopoverController {
     private var generation = 0
     private weak var anchorWindow: NSWindow?
 
+    /// Called with true when the panel appears and false when it starts to close.
+    var onVisibilityChange: ((Bool) -> Void)?
+
     init(rootView: AnyView) {
         panel = PopoverPanel(rootView: rootView)
     }
@@ -87,6 +90,7 @@ final class PopoverController {
         panel.setFrame(final.offsetBy(dx: 0, dy: 8), display: false)
         panel.alphaValue = 0
         panel.makeKeyAndOrderFront(nil)
+        onVisibilityChange?(true)
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.22
             ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.3, 1)
@@ -100,6 +104,7 @@ final class PopoverController {
         guard panel.isVisible, !closing else { return }
         closing = true
         removeMonitors()
+        onVisibilityChange?(false)
         let gen = generation
         let target = panel.frame.offsetBy(dx: 0, dy: 4)
         NSAnimationContext.runAnimationGroup({ ctx in

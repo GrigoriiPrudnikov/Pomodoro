@@ -13,7 +13,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var popover: PopoverController!
     private var settingsWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
-    private var appearanceObservation: NSKeyValueObservation?
     private var lastIconKey = ""
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -23,9 +22,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             button.action = #selector(statusItemClicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.imagePosition = .imageOnly
-            appearanceObservation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
-                DispatchQueue.main.async { self?.refreshIcon(force: true) }
-            }
         }
 
         popover = PopoverController(rootView: AnyView(PopoverView(
@@ -34,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             openSettings: { [weak self] in self?.openSettings() },
             quit: { NSApp.terminate(nil) }
         )))
+        popover.onVisibilityChange = { [weak self] visible in self?.timer.isLive = visible }
 
         // Keep the menu bar icon in sync.
         Publishers.Merge3(
@@ -112,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             case .idle: return true
             case .running: return false
             case .paused: return true
-            case .ringing: return Int(Date().timeIntervalSinceReferenceDate * 2) % 2 == 0
+            case .ringing: return alarm.isPlaying && Int(Date().timeIntervalSinceReferenceDate * 2) % 2 == 0
             }
         }()
         let alpha: CGFloat = dim ? 0.55 : 1
@@ -149,8 +146,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         if phase == .ringing {
             alarm.start(volume: settings.volume, autoMute: settings.autoMute)
             postNotification()
-            let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refreshIcon() }
+            // Blink the icon only while the alarm is audible.
+            let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] timer in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if !self.alarm.isPlaying {
+                        timer.invalidate()
+                        self.blinkTimer = nil
+                    }
+                    self.refreshIcon()
+                }
             }
             RunLoop.main.add(t, forMode: .common)
             blinkTimer = t

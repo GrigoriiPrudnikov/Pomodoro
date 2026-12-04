@@ -212,7 +212,7 @@ struct TimeDisplay: View {
     @State private var hover = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !blinking)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !(blinking && timer.isLive))) { context in
             Text(timer.displayText)
                 .font(.system(size: 50, weight: .light))
                 .monospacedDigit()

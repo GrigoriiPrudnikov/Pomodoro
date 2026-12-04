@@ -28,19 +28,17 @@ func drawIcon() -> NSBitmapImageRep {
     NSGradient(colors: [NSColor(white: 0.24, alpha: 1), NSColor(white: 0.11, alpha: 1)])!
         .draw(in: tile, angle: -90)
 
-    // Red glow (the "start" button glow), bottom-left.
-    let glowCenter = CGPoint(x: tile.minX + 230, y: tile.minY + 200)
-    let red = NSColor(red: 0.93, green: 0.37, blue: 0.37, alpha: 1)
-    let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                          colors: [red.withAlphaComponent(0.95).cgColor,
-                                   red.withAlphaComponent(0.35).cgColor,
-                                   red.withAlphaComponent(0).cgColor] as CFArray,
-                          locations: [0, 0.45, 1])!
-    ctx.drawRadialGradient(glow, startCenter: glowCenter, startRadius: 0,
-                           endCenter: glowCenter, endRadius: 420, options: [])
+    // Soft glass sheen, top-left.
+    let sheenCenter = CGPoint(x: tile.minX + 180, y: tile.maxY - 120)
+    let sheen = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                           colors: [NSColor(white: 1, alpha: 0.16).cgColor,
+                                    NSColor(white: 1, alpha: 0).cgColor] as CFArray,
+                           locations: [0, 1])!
+    ctx.drawRadialGradient(sheen, startCenter: sheenCenter, startRadius: 0,
+                           endCenter: sheenCenter, endRadius: 620, options: [])
 
     // Ruler: a row of ticks.
-    let rulerRect = NSRect(x: tile.minX + 120, y: tile.midY + 20, width: tile.width - 240, height: 200)
+    let rulerRect = NSRect(x: tile.minX + 110, y: tile.maxY - 330, width: tile.width - 220, height: 170)
     NSColor(white: 1, alpha: 0.07).setFill()
     NSBezierPath(roundedRect: rulerRect, xRadius: 10, yRadius: 10).fill()
     let ticks = 15
@@ -48,7 +46,7 @@ func drawIcon() -> NSBitmapImageRep {
     NSColor(white: 1, alpha: 0.28).setFill()
     for i in 0..<ticks {
         let x = rulerRect.minX + (CGFloat(i) + 0.5) * step
-        NSBezierPath(roundedRect: NSRect(x: x - 5, y: rulerRect.minY + 22, width: 10, height: rulerRect.height - 44),
+        NSBezierPath(roundedRect: NSRect(x: x - 5, y: rulerRect.minY + 20, width: 10, height: rulerRect.height - 40),
                      xRadius: 5, yRadius: 5).fill()
     }
 
@@ -57,9 +55,20 @@ func drawIcon() -> NSBitmapImageRep {
     ctx.saveGState()
     ctx.setShadow(offset: .zero, blur: 24, color: NSColor.black.withAlphaComponent(0.5).cgColor)
     NSColor.white.setFill()
-    NSBezierPath(roundedRect: NSRect(x: markerX - 16, y: rulerRect.minY - 50, width: 32, height: rulerRect.height + 100),
-                 xRadius: 16, yRadius: 16).fill()
+    NSBezierPath(roundedRect: NSRect(x: markerX - 15, y: rulerRect.minY - 40, width: 30, height: rulerRect.height + 80),
+                 xRadius: 15, yRadius: 15).fill()
     ctx.restoreGState()
+
+    // Big thin time, like the popover clock.
+    let font = NSFont.systemFont(ofSize: 250, weight: .light)
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: font,
+        .foregroundColor: NSColor.white,
+        .kern: -4,
+    ]
+    let time = "25:00" as NSString
+    let tSize = time.size(withAttributes: attrs)
+    time.draw(at: NSPoint(x: tile.midX - tSize.width / 2, y: tile.minY + 95), withAttributes: attrs)
 
     ctx.restoreGState()
 

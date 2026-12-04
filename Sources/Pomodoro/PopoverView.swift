@@ -30,10 +30,10 @@ struct PopoverView: View {
                 ZStack(alignment: .leading) {
                     if timer.phase == .paused {
                         HStack(spacing: 2) {
-                            GlowButton(title: "resume", glow: .accentRed) {
+                            TextButton(title: "resume") {
                                 withAnimation(.smooth(duration: 0.35)) { timer.start() }
                             }
-                            GlowButton(title: "reset", glow: nil) {
+                            TextButton(title: "reset", secondary: true) {
                                 withAnimation(.smooth(duration: 0.35)) { timer.stop() }
                             }
                         }
@@ -41,8 +41,7 @@ struct PopoverView: View {
                             insertion: .opacity.combined(with: .offset(x: -8)),
                             removal: .opacity))
                     } else {
-                        GlowButton(title: timer.phase == .idle ? "start" : "stop",
-                                   glow: timer.phase == .running ? Color.white.opacity(0.35) : .accentRed) {
+                        TextButton(title: timer.phase == .idle ? "start" : "stop") {
                             withAnimation(.smooth(duration: 0.35)) { timer.startOrStop() }
                         }
                         .transition(.opacity)
@@ -185,9 +184,9 @@ struct IconButton: View {
     }
 }
 
-struct GlowButton: View {
+struct TextButton: View {
     let title: String
-    let glow: Color?
+    var secondary = false
     let action: () -> Void
     @State private var hover = false
 
@@ -199,16 +198,7 @@ struct GlowButton: View {
                 .contentTransition(.interpolate)
                 .padding(.vertical, 6)
                 .padding(.trailing, 14)
-                .opacity(glow == nil && !hover ? 0.75 : 1)
-                .background(alignment: .leading) {
-                    Circle()
-                        .fill(glow ?? Color.white.opacity(0.18))
-                        .frame(width: 56, height: 56)
-                        .blur(radius: 16)
-                        .opacity(glow == nil ? (hover ? 0.8 : 0) : (hover ? 0.95 : 0.7))
-                        .offset(x: -18, y: 6)
-                        .allowsHitTesting(false)
-                }
+                .opacity(hover ? 1 : (secondary ? 0.6 : 0.88))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())

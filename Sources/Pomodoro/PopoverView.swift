@@ -4,6 +4,7 @@ import AppKit
 struct PopoverView: View {
     @ObservedObject var timer: TimerModel
     @ObservedObject var settings: AppSettings
+    @ObservedObject var entry: MinuteEntry
     var openSettings: () -> Void
     var quit: () -> Void
 
@@ -49,7 +50,7 @@ struct PopoverView: View {
                 }
                 .animation(.smooth(duration: 0.35), value: timer.phase)
                 Spacer()
-                TimeDisplay(timer: timer)
+                TimeDisplay(timer: timer, typing: entry.isTyping)
             }
         }
         .padding(.horizontal, 14)
@@ -83,6 +84,19 @@ struct RulerView: View {
     @State private var lastMinute: Int?
 
     private static let ticks = TimerModel.maxMinutes
+    /// Corner radius of the bar, echoing the popover's rounded corners.
+    static let cornerRadius: CGFloat = 8
+
+    /// Height that fits inside the rounded bar at a given x, so the marker
+    /// follows the curve at the ends instead of poking out.
+    static func heightInside(x: CGFloat, width: CGFloat, height: CGFloat) -> CGFloat {
+        let r = min(cornerRadius, height / 2, width / 2)
+        let d = min(x, width - x)          // distance to the nearest end
+        guard d < r else { return height }
+        let dx = r - max(d, 0)
+        let cut = r - (r * r - dx * dx).squareRoot()
+        return max(height - cut * 2, 4)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -90,11 +104,15 @@ struct RulerView: View {
             let h = geo.size.height
             let maxSeconds = Double(TimerModel.maxMinutes * 60)
             let fraction = min(max(timer.remaining / maxSeconds, 0), 1)
-            let markerX = min(max(CGFloat(fraction) * w, 1.5), w - 1.5)
+            let markerX = min(max(CGFloat(fraction) * w, 1), w - 1)
+            let restingHeight = Self.heightInside(x: markerX, width: w, height: h)
 
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in
-                    ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.06)))
+                    let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                        .path(in: CGRect(origin: .zero, size: size))
+                    ctx.clip(to: shape)
+                    ctx.fill(shape, with: .color(.white.opacity(0.06)))
                     let step = size.width / CGFloat(Self.ticks)
                     var path = Path()
                     for i in 0..<Self.ticks {
@@ -107,7 +125,7 @@ struct RulerView: View {
 
                 Capsule(style: .continuous)
                     .fill(Color.white)
-                    .frame(width: dragging ? 5 : 2, height: dragging ? h + 14 : h)
+                    .frame(width: dragging ? 5 : 2, height: dragging ? h + 14 : restingHeight)
                     .shadow(color: .black.opacity(dragging ? 0.45 : 0), radius: 4)
                     .position(x: markerX, y: h / 2)
                     .animation(dragging ? .interactiveSpring(response: 0.22, dampingFraction: 0.86)
@@ -209,17 +227,28 @@ struct TextButton: View {
 
 struct TimeDisplay: View {
     @ObservedObject var timer: TimerModel
+    var typing = false
     @State private var hover = false
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !(blinking && timer.isLive))) { context in
             Text(timer.displayText)
-                .font(.system(size: 50, weight: .light))
+                .font(.system(size: 46, weight: .light, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.smooth(duration: 0.3), value: timer.displayText)
-                .opacity(blinking ? blinkOpacity(context.date) : 1)
+                .opacity(blinking && !typing ? blinkOpacity(context.date) : 1)
+        }
+        .overlay(alignment: .bottom) {
+            // Underline while typing minutes on the keyboard.
+            Capsule()
+                .fill(Color.white.opacity(0.7))
+                .frame(height: 2)
+                .scaleEffect(x: typing ? 1 : 0.2, anchor: .center)
+                .opacity(typing ? 1 : 0)
+                .offset(y: 2)
+                .animation(.spring(response: 0.3, dampingFraction: 0.8), value: typing)
         }
         .scaleEffect(hover ? 1.015 : 1, anchor: .trailing)
         .contentShape(Rectangle())

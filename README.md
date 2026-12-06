@@ -22,6 +22,9 @@
 
 | Key     | Action                |
 | ------- | --------------------- |
+| `0`–`9` | type minutes, e.g. `4` `5` sets 45:00 |
+| `Delete` | remove the last typed digit |
+| `Return` | start / resume |
 | `Space` | start / stop / resume |
 | `Esc`   | close the popover     |
 | `⌘Q`    | quit                  |

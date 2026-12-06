@@ -61,6 +61,8 @@ final class PopoverController {
 
     /// Called with true when the panel appears and false when it starts to close.
     var onVisibilityChange: ((Bool) -> Void)?
+    /// Gets key presses in the panel first; return true to consume one.
+    var onKeyDown: ((NSEvent) -> Bool)?
 
     init(rootView: AnyView) {
         panel = PopoverPanel(rootView: rootView)
@@ -132,6 +134,7 @@ final class PopoverController {
             return MainActor.assumeIsolated {
                 if event.type == .keyDown {
                     if event.keyCode == 53 { self.close(); return nil } // esc
+                    if event.window === self.panel, self.onKeyDown?(event) == true { return nil }
                     return event
                 }
                 if event.window !== self.panel && event.window !== self.anchorWindow {

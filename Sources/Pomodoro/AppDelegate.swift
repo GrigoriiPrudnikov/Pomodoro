@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     let settings = AppSettings()
     private(set) lazy var timer = TimerModel(minutes: settings.lastMinutes)
     private let alarm = AlarmPlayer()
+    private(set) lazy var entry = MinuteEntry(timer: timer)
 
     private var statusItem: NSStatusItem!
     private var popover: PopoverController!
@@ -27,10 +28,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         popover = PopoverController(rootView: AnyView(PopoverView(
             timer: timer,
             settings: settings,
+            entry: entry,
             openSettings: { [weak self] in self?.openSettings() },
             quit: { NSApp.terminate(nil) }
         )))
-        popover.onVisibilityChange = { [weak self] visible in self?.timer.isLive = visible }
+        popover.onVisibilityChange = { [weak self] visible in
+            self?.timer.isLive = visible
+            if !visible { self?.entry.clear() }
+        }
+        popover.onKeyDown = { [weak self] event in self?.entry.handle(event) ?? false }
 
         // Keep the menu bar icon in sync.
         Publishers.Merge3(

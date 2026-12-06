@@ -14,7 +14,7 @@
 - **Ruler to set the time.** Drag (or click) anywhere on the ruler to set anywhere from 1 to 120 minutes, with light trackpad feedback on every 5-minute mark.
 - **Presets.** Three one-click presets (5, 10 and 25 minutes by default), editable in settings.
 - **Pause and resume.** `stop` pauses the timer and shows `resume` / `reset`. You can also click the big time to pause or resume.
-- **Alarm and notification.** A chime plays when time is up, with adjustable volume and an option to mute it automatically after 5 seconds, plus a macOS notification.
+- **Alarm and notification.** A digital-watch style alarm (bursts of four quick beeps) plays when time is up, with adjustable volume and an option to mute it automatically after 5 seconds, plus a macOS notification.
 - **Launch at login.**
 - Smooth animations throughout, and no Dock icon.
 
@@ -62,7 +62,7 @@ Sources/Pomodoro/
   PopoverView.swift     popover UI: ruler, presets, start/stop, big clock
   SettingsView.swift    settings window UI
   StatusIcon.swift      draws the menu bar images
-  AlarmPlayer.swift     repeating alarm chime
+  AlarmPlayer.swift     digital-watch style beeping alarm, generated in code
 Resources/
   Info.plist            bundle metadata
   AppIcon.icns/.png     app icon

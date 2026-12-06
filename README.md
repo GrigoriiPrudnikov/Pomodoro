@@ -78,3 +78,7 @@ The icon is drawn in code. After editing `Resources/make_icon.swift`, run:
 swift Resources/make_icon.swift Resources
 ./build.sh
 ```
+
+## License
+
+[MIT](LICENSE)
